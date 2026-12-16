@@ -65,3 +65,11 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Only Genius HQ (and this app itself) may show this app inside a page: HQ
+# opens apps in its own window. Every other site is refused, which is the
+# clickjacking protection. Added 2026-12-16.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://hq.autocaregenius.com"
