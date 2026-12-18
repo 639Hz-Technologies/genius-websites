@@ -31,6 +31,7 @@ import ChargesPage from './components/dashboard/charges/ChargesPage.jsx';
 import OverviewPage from './components/dashboard/overview/OverviewPage.jsx';
 import HelpChrome from './components/help/HelpChrome.jsx';
 import AppShell from './components/ui/AppShell.jsx';
+import QuietLoading from './components/ui/QuietLoading.jsx';
 import { saveSite } from './lib/saveSite.js';
 import { parkEditorState, demoEditorState, stateAfterDemo, DEMO_BACK_LABELS } from './lib/demoPreview.js';
 import { publishSite } from './lib/publishSite.js';
@@ -480,12 +481,9 @@ export default function App() {
     );
   }
 
-  // Auth gate
-  if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-[#faf9f7]">
-      <div className="w-8 h-8 border-4 border-gray-300 border-t-[#cc0000] rounded-full animate-spin" />
-    </div>
-  );
+  // Auth gate. The session check usually takes a fraction of a second: show
+  // the plain background, not a spinner flash (QuietLoading).
+  if (loading) return <QuietLoading />;
   if (!session) {
     return showLogin
       ? <LoginPage initialMode={showLogin} />
@@ -811,13 +809,7 @@ export default function App() {
   if (view === 'admin') {
     // Not (yet) known to be a super admin: the profile is still loading, or
     // the guard effect above is moving this tab to Overview.
-    if (!adminAllowed) {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-[#faf9f7]">
-          <div className="w-8 h-8 border-4 border-gray-300 border-t-[#cc0000] rounded-full animate-spin" />
-        </div>
-      );
-    }
+    if (!adminAllowed) return <QuietLoading />;
     return (
       <AdminShell
         section={adminSection}

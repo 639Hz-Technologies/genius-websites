@@ -7,6 +7,7 @@
 // Same contract as the other HQ-provisioned apps' AuthSso pages.
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
+import QuietLoading from '../ui/QuietLoading.jsx';
 
 export default function AuthSso() {
   // Read during the first render; the effect removes it from the URL at once.
@@ -49,28 +50,24 @@ export default function AuthSso() {
     return () => clearTimeout(timer);
   }, [tokenHash]);
 
+  // While the one-time link is exchanged (one quick Supabase call), show
+  // nothing but the app's background — no "Signing you in…" spinner between
+  // Genius HQ and the page (Luis, 2026-12-18).
+  if (!failed) return <QuietLoading />;
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#faf9f7] p-4">
       <div className="w-full max-w-sm text-center">
-        {failed ? (
-          <>
-            <h1 className="text-2xl font-black text-[#1a1a1a] tracking-tight">Sign-In Link Expired</h1>
-            <p className="text-ink-tertiary text-sm mt-2">
-              We couldn’t complete the sign-in. Head back to Genius HQ and open the app again, or sign in directly.
-            </p>
-            <a
-              href="/"
-              className="inline-block mt-6 px-6 py-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#cc0000] text-white text-sm font-semibold transition-colors"
-            >
-              Go to sign in
-            </a>
-          </>
-        ) : (
-          <>
-            <div className="w-8 h-8 border-4 border-gray-300 border-t-[#cc0000] rounded-full animate-spin mx-auto" />
-            <p className="text-ink-tertiary text-sm mt-4">Signing you in…</p>
-          </>
-        )}
+        <h1 className="text-2xl font-black text-[#1a1a1a] tracking-tight">Sign-In Link Expired</h1>
+        <p className="text-ink-tertiary text-sm mt-2">
+          We couldn’t complete the sign-in. Head back to Genius HQ and open the app again, or sign in directly.
+        </p>
+        <a
+          href="/"
+          className="inline-block mt-6 px-6 py-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#cc0000] text-white text-sm font-semibold transition-colors"
+        >
+          Go to sign in
+        </a>
       </div>
     </div>
   );
